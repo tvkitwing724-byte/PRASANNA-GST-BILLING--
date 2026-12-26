@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRASANNA GST BILLING</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/png" href="app-icon.png" />
+  <link rel="apple-touch-icon" href="app-icon.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    /* Classic Tax Invoice Sheet styling — crisp, high-contrast, print-ready */
+    .invoice-sheet {
+      background: #ffffff;
+      color: #0f172a;
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 28px;
+      border-radius: 8px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.10);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .inv-frame {
+      border: 2px solid #111827;
+      width: 100%;
+      background: #ffffff;
+    }
+
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: #111827;
+    }
+
+    .inv-table th,
+    .inv-table td {
+      border: 1px solid #1f2937;
+      padding: 6px 6px;
+      vertical-align: top;
+    }
+
+    .inv-band {
+      background-color: #e5e7eb !important;
+      color: #111827 !important;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.015em;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .inv-total-row td {
+      font-weight: 700;
+      background-color: #f3f4f6 !important;
+      color: #0f172a;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .invoice-sheet.orient-portrait {
+      width: 100%;
+      max-width: 860px;
+      min-width: 760px;
+      padding: 28px 30px;
+    }
+    .invoice-sheet.orient-portrait .inv-table {
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .invoice-sheet.orient-portrait .inv-table th,
+    .invoice-sheet.orient-portrait .inv-table td {
+      padding: 7px 6px;
+    }
+
+    .invoice-sheet.orient-landscape {
+      width: 100%;
+      max-width: 1120px;
+      min-width: 900px;
+    }
+    .invoice-sheet.orient-landscape .inv-table {
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .invoice-sheet.orient-landscape .inv-table th,
+    .invoice-sheet.orient-landscape .inv-table td {
+      padding: 7px 6px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Print Styles — output ONLY the crisp A4 Tax Invoice */
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-area {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        position: static !important;
+      }
+      .invoice-sheet,
+      .invoice-sheet.orient-portrait,
+      .invoice-sheet.orient-landscape {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .inv-table {
+        font-size: 9.8px;
+        line-height: 1.3;
+      }
+      .inv-table th,
+      .inv-table td {
+        padding: 4px 3.5px;
+      }
+      .invoice-sheet.orient-landscape .inv-table {
+        font-size: 11px;
+      }
+      .invoice-sheet.orient-landscape .inv-table th,
+      .invoice-sheet.orient-landscape .inv-table td {
+        padding: 5px 5px;
+      }
+      .inv-band {
+        background-color: #e5e7eb !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .inv-total-row td {
+        background-color: #f3f4f6 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+
+    /* Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%, #020617 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splashScreen.hidden-splash {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes splashFill {
+      0% { width: 0%; }
+      60% { width: 78%; }
+      100% { width: 100%; }
+    }
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #fde68a);
+      animation: splashFill 1.35s ease-out forwards;
+    }
+  </style>
+  <style id="dynamicPageStyle">@page { size: A4 portrait; margin: 8mm; }</style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Splash Screen -->
+  <div id="splashScreen" class="no-print" role="status" aria-label="Loading PRASANNA GST BILLING">
+    <div class="flex flex-col items-center px-6 text-center">
+      <img src="app-icon.png" alt="PRASANNA GST BILLING Icon" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl shadow-2xl border border-amber-400/30 mb-5 object-cover" />
+      <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide text-white">PRASANNA GST BILLING</h1>
+      <p class="text-xs sm:text-sm text-slate-300 mt-1.5">Preparing your GST workspace...</p>
+      <div class="w-56 sm:w-64 h-1.5 bg-slate-700/80 rounded-full overflow-hidden mt-5">
+        <div class="splash-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Top Header -->
+  <header class="no-print bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="app-icon.png" alt="PRASANNA GST BILLING" class="w-9 h-9 rounded-lg border border-amber-400/40 object-cover shrink-0 shadow-sm" />
+        <div class="min-w-0">
+          <div class="font-extrabold text-sm sm:text-base leading-tight truncate tracking-wide">PRASANNA GST BILLING</div>
+          <div class="text-[11px] text-slate-300 leading-tight truncate">Film Distribution Tax Invoicing</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btnPrintTop" class="px-3 py-1.5 rounded-md bg-white text-slate-900 hover:bg-slate-100 text-xs font-semibold transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+          <span>Print / PDF</span>
+        </button>
+        <button type="button" id="btnNewBillTop" class="px-3 py-1.5 rounded-md bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs font-semibold transition">
+          + New Bill
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-800 border-t border-slate-700">
+      <div class="max-w-7xl mx-auto px-2 sm:px-5 flex items-center gap-1 overflow-x-auto no-scrollbar" id="navTabs">
+        <button type="button" data-tab="invoice" class="tab-btn px-3 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition">New Invoice</button>
+        <button type="button" data-tab="saved" class="tab-btn px-3 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition flex items-center gap-1.5">
+          <span>Saved Bills</span>
+          <span id="savedCountBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-600 text-white font-semibold">0</span>
+        </button>
+        <button type="button" data-tab="items" class="tab-btn px-3 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition">Films</button>
+        <button type="button" data-tab="customers" class="tab-btn px-3 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition">Theatres</button>
+        <button type="button" data-tab="report" class="tab-btn px-3 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition">GST Report</button>
+        <button type="button" data-tab="backup" class="tab-btn px-3 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition">Backup</button>
+        <button type="button" data-tab="profile" class="tab-btn px-3 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition">Business Profile</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+    <!-- TAB 1: NEW INVOICE -->
+    <section id="view-invoice" class="tab-view">
+      <!-- Mobile Toggle between Editor and Preview -->
+      <div class="no-print flex mb-3 bg-white rounded-lg p-1 shadow-sm border border-slate-200">
+        <button type="button" id="mobileShowEdit" class="flex-1 py-1.5 text-xs font-semibold rounded-md bg-slate-900 text-white transition">Edit Form</button>
+        <button type="button" id="mobileShowPreview" class="flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-600 transition">Invoice Preview</button>
+      </div>
+
+      <div id="invoiceWorkspaceGrid" class="flex flex-col gap-5">
+        <!-- Left: Invoice Form Editor -->
+        <div id="invoiceEditorCol" class="no-print w-full space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Invoice Details</h2>
+                <p class="text-[11px] text-slate-500">Auto-computes Price/Unit = Nett × Terms %, CGST+SGST or IGST</p>
+              </div>
+              <button type="button" id="btnResetForm" class="text-[11px] font-medium text-rose-600 hover:text-rose-700 px-2 py-1 rounded hover:bg-rose-50 transition">Clear</button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">Invoice No.</label>
+                <input type="text" id="invNo" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">Invoice Date <span id="invDateDmyHint" class="text-slate-400 font-normal"></span></label>
+                <input type="date" id="invDate" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">Status</label>
+                <select id="invStatus" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-900 focus:outline-none bg-white">
+                  <option value="Unpaid">Unpaid</option>
+                  <option value="Paid">Paid</option>
+                  <option value="Partial">Partial</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Bill To (Theatre) -->
+            <div class="border-t border-slate-100 pt-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Bill To (Theatre)</h3>
+                <select id="selectSavedCustomer" class="text-[11px] border border-slate-300 rounded px-2 py-1 bg-slate-50 text-slate-700 max-w-[180px]">
+                  <option value="">Select saved theatre…</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">Theatre / Customer Name *</label>
+                <input type="text" id="custName" placeholder="Theatre / Customer Name" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">Address</label>
+                <textarea id="custAddress" rows="2" placeholder="Street, City - Pincode" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-900 focus:outline-none resize-none"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">GSTIN</label>
+                  <input type="text" id="custGstin" placeholder="15-digit GSTIN" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-900 focus:outline-none uppercase" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">Phone (WhatsApp)</label>
+                  <input type="text" id="custPhone" placeholder="Phone number" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-900 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">Customer State</label>
+                  <select id="custState" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-900 focus:outline-none bg-white"></select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-600 mb-1">Place of Supply</label>
+                  <select id="placeOfSupply" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-900 focus:outline-none bg-white"></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Line Items (Films) -->
+            <div class="border-t border-slate-100 pt-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Films &amp; Share Terms</h3>
+                  <p id="taxModeHint" class="text-[10px] text-emerald-700 font-medium">Intra-state: CGST + SGST</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <select id="selectSavedFilm" class="text-[11px] border border-slate-300 rounded px-2 py-1 bg-slate-50 text-slate-700 max-w-[150px]">
+                    <option value="">+ Add saved film…</option>
+                  </select>
+                  <button type="button" id="btnAddItemRow" class="px-2.5 py-1 text-[11px] font-semibold bg-slate-900 text-white rounded hover:bg-slate-700 transition">+ Row</button>
+                </div>
+              </div>
+
+              <div id="itemsEditorList" class="space-y-3"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="border-t border-slate-100 pt-3 flex flex-wrap items-center gap-2">
+              <button type="button" id="btnSaveInvoice" class="flex-1 min-w-[110px] py-2 px-3 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold transition">
+                Save Invoice
+              </button>
+              <button type="button" id="btnJumpPreview" class="flex-1 min-w-[110px] py-2 px-3 rounded-lg bg-blue-600 text-white hover:bg-blue-500 text-xs font-semibold transition">
+                View Invoice
+              </button>
+              <button type="button" id="btnPrintInvoice" class="flex-1 min-w-[120px] py-2 px-3 rounded-lg bg-amber-400 text-slate-900 hover:bg-amber-300 text-xs font-semibold transition">
+                Print / Save PDF
+              </button>
+              <button type="button" id="btnShareWhatsApp" class="py-2 px-3 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 text-xs font-semibold transition" title="Copy formatted WhatsApp bill text">
+                Copy Text
+              </button>
+            </div>
+            <div id="editingBanner" class="hidden text-[11px] bg-amber-50 border border-amber-200 text-amber-900 rounded-md px-2.5 py-1.5 flex items-center justify-between">
+              <span id="editingBannerText">Editing saved invoice</span>
+              <button type="button" id="btnCancelEdit" class="font-semibold underline ml-2">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Exact Tax Invoice Live Preview -->
+        <div id="invoicePreviewCol" class="print-area w-full">
+          <div class="no-print mb-2.5 flex items-center justify-between gap-2 flex-wrap bg-white px-3 py-2 rounded-lg border border-slate-200 shadow-sm">
+            <span class="text-xs font-bold text-slate-800">Tax Invoice Preview</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="inline-flex items-center bg-slate-100 rounded-lg p-0.5">
+                <button type="button" id="btnOrientPortrait" class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-900 text-white transition">A4 Portrait</button>
+                <button type="button" id="btnOrientLandscape" class="px-2.5 py-1 text-[11px] font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">A4 Landscape</button>
+              </div>
+              <button type="button" id="btnPrintBar" class="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-amber-400 text-slate-900 hover:bg-amber-300 transition">Print / PDF</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto pb-2">
+            <div class="invoice-sheet orient-portrait" id="invoicePrintSheet">
+              <!-- Dynamically rendered to match the crisp Tax Invoice layout -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SAVED BILLS -->
+    <section id="view-saved" class="tab-view hidden no-print space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Saved Bills</h2>
+            <p class="text-xs text-slate-500">All invoices are stored locally in your browser.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="savedSearch" placeholder="Search bill no., theatre, film…" class="px-3 py-1.5 text-xs border border-slate-300 rounded-md w-full sm:w-56 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            <select id="savedStatusFilter" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+              <option value="All">All Status</option>
+              <option value="Paid">Paid</option>
+              <option value="Unpaid">Unpaid</option>
+              <option value="Partial">Partial</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-y border-slate-200">
+                <th class="py-2 px-3 font-semibold">Bill No.</th>
+                <th class="py-2 px-3 font-semibold">Date</th>
+                <th class="py-2 px-3 font-semibold">Theatre</th>
+                <th class="py-2 px-3 font-semibold">Film(s)</th>
+                <th class="py-2 px-3 font-semibold text-right">Taxable</th>
+                <th class="py-2 px-3 font-semibold text-right">GST</th>
+                <th class="py-2 px-3 font-semibold text-right">Total</th>
+                <th class="py-2 px-3 font-semibold">Status</th>
+                <th class="py-2 px-3 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="savedBillsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FILMS CATALOG -->
+    <section id="view-items" class="tab-view hidden no-print space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="md:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3 h-fit">
+          <h2 class="text-sm font-bold text-slate-900">Add / Edit Film</h2>
+          <input type="hidden" id="filmEditId" />
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Film / Item Name *</label>
+            <input type="text" id="filmName" placeholder="Film / Item Name" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">HSN / SAC</label>
+              <input type="text" id="filmHsn" value="" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Default Terms (%)</label>
+              <input type="number" id="filmTerms" value="" min="0" max="100" step="0.5" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Default Week</label>
+              <input type="text" id="filmWeek" value="" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">GST Rate (%)</label>
+              <select id="filmGst" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+                <option value="0">0%</option>
+                <option value="5">5%</option>
+                <option value="12">12%</option>
+                <option value="18" selected>18%</option>
+                <option value="28">28%</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="btnSaveFilm" class="flex-1 py-2 bg-slate-900 text-white rounded-md text-xs font-semibold hover:bg-slate-800 transition">Save Film</button>
+            <button type="button" id="btnCancelFilm" class="hidden py-2 px-3 bg-slate-100 text-slate-700 rounded-md text-xs font-semibold">Cancel</button>
+          </div>
+        </div>
+
+        <div class="md:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+          <h2 class="text-sm font-bold text-slate-900 mb-3">Saved Films</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-y border-slate-200">
+                  <th class="py-2 px-3 font-semibold">Film Name</th>
+                  <th class="py-2 px-3 font-semibold">HSN/SAC</th>
+                  <th class="py-2 px-3 font-semibold">Week</th>
+                  <th class="py-2 px-3 font-semibold text-right">Terms %</th>
+                  <th class="py-2 px-3 font-semibold text-right">GST %</th>
+                  <th class="py-2 px-3 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="filmsBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: THEATRES / CUSTOMERS -->
+    <section id="view-customers" class="tab-view hidden no-print space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="md:col-span-4 bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3 h-fit">
+          <h2 class="text-sm font-bold text-slate-900">Add / Edit Theatre</h2>
+          <input type="hidden" id="theatreEditId" />
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Theatre Name *</label>
+            <input type="text" id="theatreName" placeholder="Theatre / Customer Name" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Address</label>
+            <textarea id="theatreAddress" rows="2" placeholder="Street, City - Pincode" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md resize-none"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">GSTIN</label>
+              <input type="text" id="theatreGstin" placeholder="15-digit GSTIN" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md uppercase" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Phone</label>
+              <input type="text" id="theatrePhone" placeholder="Phone number" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">State</label>
+            <select id="theatreState" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white"></select>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="btnSaveTheatre" class="flex-1 py-2 bg-slate-900 text-white rounded-md text-xs font-semibold hover:bg-slate-800 transition">Save Theatre</button>
+            <button type="button" id="btnCancelTheatre" class="hidden py-2 px-3 bg-slate-100 text-slate-700 rounded-md text-xs font-semibold">Cancel</button>
+          </div>
+        </div>
+
+        <div class="md:col-span-8 bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+          <h2 class="text-sm font-bold text-slate-900 mb-3">Saved Theatres</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-y border-slate-200">
+                  <th class="py-2 px-3 font-semibold">Theatre</th>
+                  <th class="py-2 px-3 font-semibold">GSTIN</th>
+                  <th class="py-2 px-3 font-semibold">State</th>
+                  <th class="py-2 px-3 font-semibold">Phone</th>
+                  <th class="py-2 px-3 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="theatresBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: GST REPORT -->
+    <section id="view-report" class="tab-view hidden no-print space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">GST Summary Report</h2>
+            <p class="text-xs text-slate-500">Taxable share value, CGST, SGST, IGST &amp; invoice totals for filing.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="month" id="reportMonth" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white" />
+            <button type="button" id="btnClearReportMonth" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-md hover:bg-slate-50">All</button>
+            <button type="button" id="btnExportCsv" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-md hover:bg-emerald-500 transition">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="reportKpis"></div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-y border-slate-200">
+                <th class="py-2 px-3 font-semibold">Bill No.</th>
+                <th class="py-2 px-3 font-semibold">Date</th>
+                <th class="py-2 px-3 font-semibold">Theatre / GSTIN</th>
+                <th class="py-2 px-3 font-semibold text-right">Taxable</th>
+                <th class="py-2 px-3 font-semibold text-right">CGST</th>
+                <th class="py-2 px-3 font-semibold text-right">SGST</th>
+                <th class="py-2 px-3 font-semibold text-right">IGST</th>
+                <th class="py-2 px-3 font-semibold text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: BACKUP & RESTORE -->
+    <section id="view-backup" class="tab-view hidden no-print space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h2 class="text-sm font-bold text-slate-900">Download Backup (JSON)</h2>
+          <p class="text-xs text-slate-600">Since all bills, films, theatres, and business profile settings stay on this device, download a backup regularly before clearing browser data.</p>
+          <button type="button" id="btnDownloadBackup" class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold transition">Download Backup File</button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h2 class="text-sm font-bold text-slate-900">Restore from Backup</h2>
+          <p class="text-xs text-slate-600">Select a previously exported JSON backup file to restore your invoices, catalogs, and settings.</p>
+          <input type="file" id="inputRestoreFile" accept=".json" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200" />
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-rose-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-rose-700">Clear All Data</h3>
+          <p class="text-xs text-slate-600">Clear all saved bills, films, theatres, and business profile details on this device.</p>
+        </div>
+        <button type="button" id="btnResetAllData" class="px-4 py-2 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold transition shrink-0">Reset App Data</button>
+      </div>
+    </section>
+
+    <!-- TAB 7: BUSINESS PROFILE -->
+    <section id="view-profile" class="tab-view hidden no-print">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-5 max-w-4xl">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-900">Business Profile &amp; Bank Details</h2>
+          <p class="text-xs text-slate-500">These details appear on every printed Tax Invoice.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Business Name</label>
+            <input type="text" id="profName" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Address</label>
+            <textarea id="profAddress" rows="2" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md resize-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Phone No.</label>
+            <input type="text" id="profPhone" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Email</label>
+            <input type="email" id="profEmail" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">GSTIN</label>
+            <input type="text" id="profGstin" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md uppercase" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Seller State</label>
+            <select id="profState" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white"></select>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Terms &amp; Bank Details</h3>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Terms and Conditions</label>
+            <textarea id="profTerms" rows="2" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md resize-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Bank Name</label>
+            <input type="text" id="profBankName" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">IFSC Code</label>
+            <input type="text" id="profIfsc" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md uppercase" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Account Number</label>
+            <input type="text" id="profAccountNo" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Account Type</label>
+            <input type="text" id="profAccountType" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md" />
+          </div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Company Logo (optional upload)</label>
+            <input type="file" id="profLogoInput" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700" />
+            <button type="button" id="btnRemoveLogo" class="mt-1.5 text-[11px] text-rose-600 hover:underline hidden">Remove custom logo</button>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-600 mb-1">Authorized Signatory Image (optional)</label>
+            <input type="file" id="profSignInput" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700" />
+            <button type="button" id="btnRemoveSign" class="mt-1.5 text-[11px] text-rose-600 hover:underline hidden">Remove signature image</button>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button type="button" id="btnSaveProfile" class="px-5 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold transition">Save Business Profile</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="no-print text-center text-[11px] text-slate-500 py-4 border-t border-slate-200 bg-white">
+    Powered by PRASANNA GST BILLING · All data saved locally on your device.
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg transition-opacity"></div>
+
+  <!-- In-page Confirmation Modal -->
+  <div id="confirmModal" class="no-print fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-xl space-y-3">
+      <h3 id="confirmTitle" class="text-sm font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="confirmCancelBtn" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200">Cancel</button>
+        <button type="button" id="confirmOkBtn" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-rose-600 text-white hover:bg-rose-500">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'film_gst_billing_clean_v2';
+
+      const INDIAN_STATES = [
+        '01-Jammu & Kashmir', '02-Himachal Pradesh', '03-Punjab', '04-Chandigarh',
+        '05-Uttarakhand', '06-Haryana', '07-Delhi', '08-Rajasthan',
+        '09-Uttar Pradesh', '10-Bihar', '11-Sikkim', '12-Arunachal Pradesh',
+        '13-Nagaland', '14-Manipur', '15-Mizoram', '16-Tripura',
+        '17-Meghalaya', '18-Assam', '19-West Bengal', '20-Jharkhand',
+        '21-Odisha', '22-Chhattisgarh', '23-Madhya Pradesh', '24-Gujarat',
+        '26-Dadra & Nagar Haveli and Daman & Diu', '27-Maharashtra', '29-Karnataka',
+        '30-Goa', '31-Lakshadweep', '32-Kerala', '33-Tamil Nadu',
+        '34-Puducherry', '35-Andaman & Nicobar Islands', '36-Telangana',
+        '37-Andhra Pradesh', '38-Ladakh'
+      ];
+
+      function getDefaultLogoSvg() {
+        return `
+          <div style="width:84px; height:58px; border:1px dashed #9ca3af; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#6b7280; font-size:10px; font-weight:600; margin:0 auto;">
+            LOGO
+          </div>
+        `;
+      }
+
+      function createDefaultData() {
+        return {
+          profile: {
+            name: '',
+            address: '',
+            phone: '',
+            email: '',
+            gstin: '',
+            state: '33-Tamil Nadu',
+            terms: '',
+            bankName: '',
+            ifsc: '',
+            accountNo: '',
+            accountType: '',
+            logoDataUrl: '',
+            signDataUrl: ''
+          },
+          theatres: [],
+          films: [],
+          invoices: [],
+          nextInvoiceNo: 1
+        };
+      }
+
+      // Safe localStorage helpers
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.profile && Array.isArray(parsed.invoices)) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          // ignore storage errors
+        }
+        return createDefaultData();
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (e) {
+          showToast('Could not save locally (storage limit reached).');
+        }
+      }
+
+      let appData = loadData();
+      let activeTab = 'invoice';
+      let editingInvoiceId = null;
+      let confirmCallback = null;
+
+      function createEmptyRow() {
+        return {
+          id: 'row_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: '',
+          hsn: '',
+          week: '',
+          fromDate: '',
+          toDate: '',
+          nett: 0,
+          terms: 0,
+          qty: 1,
+          gstRate: 18
+        };
+      }
+
+      // Active draft state (starts completely blank)
+      let draft = {
+        id: null,
+        invoiceNo: String(appData.nextInvoiceNo || 1),
+        date: new Date().toISOString().slice(0, 10),
+        status: 'Unpaid',
+        customerName: '',
+        customerAddress: '',
+        customerGstin: '',
+        customerState: (appData.profile && appData.profile.state) || '33-Tamil Nadu',
+        customerPhone: '',
+        placeOfSupply: (appData.profile && appData.profile.state) || '33-Tamil Nadu',
+        items: [createEmptyRow()]
+      };
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatINR(num) {
+        const val = Number(num) || 0;
+        return val.toLocaleString('en-IN', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatDateDMY(iso, sep) {
+        if (!iso) return '';
+        const parts = String(iso).split('-');
+        if (parts.length !== 3) return iso;
+        return parts[2] + (sep || '-') + parts[1] + (sep || '-') + parts[0];
+      }
+
+      function numberToIndianWords(amount) {
+        let num = Math.round(Number(amount) || 0);
+        if (num === 0) return 'Zero Rupees only';
+        if (num < 0) return 'Minus ' + numberToIndianWords(Math.abs(num));
+
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+          'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+        function twoDigits(n) {
+          if (n < 20) return ones[n];
+          return tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '');
+        }
+
+        function threeDigits(n) {
+          const h = Math.floor(n / 100);
+          const rem = n % 100;
+          let out = '';
+          if (h > 0) out += ones[h] + ' Hundred';
+          if (rem > 0) out += (out ? ' ' : '') + twoDigits(rem);
+          return out;
+        }
+
+        const crore = Math.floor(num / 10000000);
+        num %= 10000000;
+        const lakh = Math.floor(num / 100000);
+        num %= 100000;
+        const thousand = Math.floor(num / 1000);
+        num %= 1000;
+        const hundred = num;
+
+        const parts = [];
+        if (crore > 0) parts.push(twoDigits(crore) + ' Crore');
+        if (lakh > 0) parts.push(twoDigits(lakh) + ' Lakh');
+        if (thousand > 0) parts.push(twoDigits(thousand) + ' Thousand');
+        if (hundred > 0) parts.push(threeDigits(hundred));
+
+        return parts.join(' ') + ' Rupees only';
+      }
+
+      function computeInvoice(inv) {
+        const sellerState = (appData.profile.state || '33-Tamil Nadu').trim();
+        const supplyState = (inv.placeOfSupply || sellerState).trim();
+        const isInterState = sellerState !== supplyState;
+
+        let totalQty = 0;
+        let totalTaxable = 0;
+        let totalGst = 0;
+        let subTotal = 0;
+
+        // Group tax breakdown by rate
+        const taxBuckets = {};
+
+        const computedItems = (inv.items || []).map(item => {
+          const nett = Number(item.nett) || 0;
+          const terms = Number(item.terms) || 0;
+          const qty = Number(item.qty) || 0;
+          const gstRate = Number(item.gstRate) || 0;
+
+          const pricePerUnit = nett * (terms / 100);
+          const taxable = pricePerUnit * qty;
+          const gstAmt = taxable * (gstRate / 100);
+          const amount = taxable + gstAmt;
+
+          totalQty += qty;
+          totalTaxable += taxable;
+          totalGst += gstAmt;
+          subTotal += amount;
+
+          if (!taxBuckets[gstRate]) {
+            taxBuckets[gstRate] = { rate: gstRate, taxable: 0, gstAmt: 0 };
+          }
+          taxBuckets[gstRate].taxable += taxable;
+          taxBuckets[gstRate].gstAmt += gstAmt;
+
+          return { ...item, nett, terms, qty, gstRate, pricePerUnit, taxable, gstAmt, amount };
+        });
+
+        const roundedTotal = Math.round(subTotal);
+        const roundOff = roundedTotal - subTotal;
+
+        const taxRows = [];
+        const sortedRates = Object.keys(taxBuckets).map(Number).sort((a, b) => a - b);
+        sortedRates.forEach(rate => {
+          const b = taxBuckets[rate];
+          if (isInterState) {
+            taxRows.push({ type: 'IGST', taxable: b.taxable, rate: rate, taxAmt: b.gstAmt });
+          } else {
+            taxRows.push({ type: 'SGST', taxable: b.taxable, rate: rate / 2, taxAmt: b.gstAmt / 2 });
+            taxRows.push({ type: 'CGST', taxable: b.taxable, rate: rate / 2, taxAmt: b.gstAmt / 2 });
+          }
+        });
+
+        const cgstTotal = isInterState ? 0 : totalGst / 2;
+        const sgstTotal = isInterState ? 0 : totalGst / 2;
+        const igstTotal = isInterState ? totalGst : 0;
+
+        return {
+          isInterState,
+          items: computedItems,
+          totalQty,
+          totalTaxable,
+          totalGst,
+          cgstTotal,
+          sgstTotal,
+          igstTotal,
+          subTotal,
+          roundOff,
+          grandTotal: roundedTotal,
+          taxRows,
+          amountInWords: numberToIndianWords(roundedTotal)
+        };
+      }
+
+      // Toast & Confirm modal
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function askConfirm(title, message, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onOk;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.add('hidden');
+        confirmCallback = null;
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const cb = confirmCallback;
+        document.getElementById('confirmModal').classList.add('hidden');
+        confirmCallback = null;
+        if (cb) cb();
+      });
+
+      // Populate state dropdowns
+      function populateStateSelect(selectEl, selectedVal) {
+        selectEl.innerHTML = INDIAN_STATES.map(st =>
+          `<option value="${esc(st)}" ${st === selectedVal ? 'selected' : ''}>${esc(st)}</option>`
+        ).join('');
+      }
+
+      // Tab Switching
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+        const target = document.getElementById('view-' + tab);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === tab;
+          btn.classList.toggle('border-amber-400', isActive);
+          btn.classList.toggle('text-amber-300', isActive);
+          btn.classList.toggle('border-transparent', !isActive);
+          btn.classList.toggle('text-slate-300', !isActive);
+          btn.classList.toggle('hover:text-white', !isActive);
+        });
+
+        if (tab === 'saved') renderSavedBills();
+        if (tab === 'items') renderFilmsTable();
+        if (tab === 'customers') renderTheatresTable();
+        if (tab === 'report') renderReport();
+        if (tab === 'profile') fillProfileForm();
+      }
+
+      document.getElementById('navTabs').addEventListener('click', e => {
+        const btn = e.target.closest('.tab-btn');
+        if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
+      });
+
+      // Mobile Edit/Preview toggle
+      const mobileShowEdit = document.getElementById('mobileShowEdit');
+      const mobileShowPreview = document.getElementById('mobileShowPreview');
+      const editorCol = document.getElementById('invoiceEditorCol');
+      const previewCol = document.getElementById('invoicePreviewCol');
+
+      function setMobileView(mode) {
+        if (mode === 'preview') {
+          editorCol.classList.add('hidden');
+          previewCol.classList.remove('hidden');
+          mobileShowPreview.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md bg-slate-900 text-white transition';
+          mobileShowEdit.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-600 transition';
+        } else {
+          editorCol.classList.remove('hidden');
+          previewCol.classList.add('hidden');
+          mobileShowEdit.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md bg-slate-900 text-white transition';
+          mobileShowPreview.className = 'flex-1 py-1.5 text-xs font-semibold rounded-md text-slate-600 transition';
+        }
+      }
+
+      mobileShowEdit.addEventListener('click', () => setMobileView('edit'));
+      mobileShowPreview.addEventListener('click', () => setMobileView('preview'));
+      // Allow Edit / Preview toggle at any screen width for crystal-clear reading
+
+      // Render Saved Dropdowns on Invoice Editor
+      function refreshCatalogDropdowns() {
+        const custSel = document.getElementById('selectSavedCustomer');
+        custSel.innerHTML = `<option value="">Select saved theatre…</option>` +
+          appData.theatres.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+
+        const filmSel = document.getElementById('selectSavedFilm');
+        filmSel.innerHTML = `<option value="">+ Add saved film…</option>` +
+          appData.films.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+
+        document.getElementById('savedCountBadge').textContent = String(appData.invoices.length);
+      }
+
+      // Sync draft -> form inputs
+      function fillInvoiceForm() {
+        document.getElementById('invNo').value = draft.invoiceNo || '';
+        document.getElementById('invDate').value = draft.date || '';
+        document.getElementById('invStatus').value = draft.status || 'Unpaid';
+        document.getElementById('custName').value = draft.customerName || '';
+        document.getElementById('custAddress').value = draft.customerAddress || '';
+        document.getElementById('custGstin').value = draft.customerGstin || '';
+        document.getElementById('custPhone').value = draft.customerPhone || '';
+        populateStateSelect(document.getElementById('custState'), draft.customerState || '33-Tamil Nadu');
+        populateStateSelect(document.getElementById('placeOfSupply'), draft.placeOfSupply || '33-Tamil Nadu');
+
+        const banner = document.getElementById('editingBanner');
+        if (editingInvoiceId) {
+          banner.classList.remove('hidden');
+          document.getElementById('editingBannerText').textContent = 'Editing saved Invoice No. ' + draft.invoiceNo;
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        renderItemsEditor();
+        renderInvoicePreview();
+      }
+
+      function renderItemsEditor() {
+        const container = document.getElementById('itemsEditorList');
+        container.innerHTML = draft.items.map((item, idx) => {
+          const priceUnit = (Number(item.nett) || 0) * ((Number(item.terms) || 0) / 100);
+          return `
+            <div class="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-2" data-row-id="${esc(item.id)}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-600">Film Row #${idx + 1}</span>
+                ${draft.items.length > 1
+                  ? `<button type="button" class="btn-remove-row text-[11px] text-rose-600 hover:underline font-medium" data-idx="${idx}">Remove</button>`
+                  : ''}
+              </div>
+              <div class="grid grid-cols-12 gap-2">
+                <div class="col-span-8">
+                  <label class="block text-[10px] font-medium text-slate-500">Item / Film Name</label>
+                  <input type="text" data-idx="${idx}" data-field="name" value="${esc(item.name)}" placeholder="MOVIE NAME" class="item-input w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded" />
+                </div>
+                <div class="col-span-4">
+                  <label class="block text-[10px] font-medium text-slate-500">HSN / SAC</label>
+                  <input type="text" data-idx="${idx}" data-field="hsn" value="${esc(item.hsn)}" class="item-input w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500">Week</label>
+                  <input type="text" data-idx="${idx}" data-field="week" value="${esc(item.week)}" placeholder="e.g. Week 1" class="item-input w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500">From Date</label>
+                  <input type="date" data-idx="${idx}" data-field="fromDate" value="${esc(item.fromDate)}" class="item-input w-full px-2 py-1 text-[11px] bg-white border border-slate-300 rounded" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500">To Date</label>
+                  <input type="date" data-idx="${idx}" data-field="toDate" value="${esc(item.toDate)}" class="item-input w-full px-2 py-1 text-[11px] bg-white border border-slate-300 rounded" />
+                </div>
+              </div>
+              <div class="grid grid-cols-4 gap-2">
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500">Nett (₹)</label>
+                  <input type="number" step="0.01" min="0" data-idx="${idx}" data-field="nett" value="${esc(item.nett)}" class="item-input w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500">Terms (%)</label>
+                  <input type="number" step="0.5" min="0" max="100" data-idx="${idx}" data-field="terms" value="${esc(item.terms)}" class="item-input w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500">Qty</label>
+                  <input type="number" step="1" min="0" data-idx="${idx}" data-field="qty" value="${esc(item.qty)}" class="item-input w-full px-2 py-1 text-xs bg-white border border-slate-300 rounded" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-medium text-slate-500">GST %</label>
+                  <select data-idx="${idx}" data-field="gstRate" class="item-input w-full px-1.5 py-1 text-xs bg-white border border-slate-300 rounded">
+                    ${[0, 3, 5, 12, 18, 28].map(r => `<option value="${r}" ${Number(item.gstRate) === r ? 'selected' : ''}>${r}%</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="text-[11px] text-slate-600 flex justify-between pt-0.5">
+                <span>Price/Unit: <strong>₹ ${formatINR(priceUnit)}</strong></span>
+                <span>Line GST: <strong>₹ ${formatINR(priceUnit * (Number(item.qty) || 0) * ((Number(item.gstRate) || 0) / 100))}</strong></span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Exact Printed Tax Invoice Preview
+      function renderInvoicePreview() {
+        const calc = computeInvoice(draft);
+        const p = appData.profile;
+
+        // Tax mode hint on editor
+        const dmyHint = document.getElementById('invDateDmyHint'); if (dmyHint) dmyHint.textContent = draft.date ? '(' + formatDateDMY(draft.date, '-') + ')' : '';
+        const hint = document.getElementById('taxModeHint');
+        if (calc.isInterState) {
+          hint.textContent = 'Inter-state supply: IGST';
+          hint.className = 'text-[10px] text-indigo-700 font-medium';
+        } else {
+          hint.textContent = 'Intra-state supply: CGST + SGST';
+          hint.className = 'text-[10px] text-emerald-700 font-medium';
+        }
+
+        const logoHtml = p.logoDataUrl
+          ? `<img src="${esc(p.logoDataUrl)}" alt="Logo" class="max-h-16 max-w-[110px] object-contain" />`
+          : getDefaultLogoSvg();
+
+        const signHtml = p.signDataUrl
+          ? `<img src="${esc(p.signDataUrl)}" alt="Signature" class="max-h-14 mx-auto object-contain mb-1" />`
+          : `<div style="height: 54px;"></div>`;
+
+        const itemRowsHtml = calc.items.map((it, idx) => `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td style="font-weight:700; text-transform:uppercase;">${esc(it.name)}</td>
+            <td style="text-align:center;">${esc(it.hsn)}</td>
+            <td style="text-align:center; text-transform:uppercase;">${esc(it.week)}</td>
+            <td style="text-align:center;">${formatDateDMY(it.fromDate, '/')}</td>
+            <td style="text-align:center;">${formatDateDMY(it.toDate, '/')}</td>
+            <td style="text-align:right; white-space:nowrap;">₹ ${formatINR(it.nett)}</td>
+            <td style="text-align:right;">${esc(it.terms)}</td>
+            <td style="text-align:right;">${esc(it.qty)}</td>
+            <td style="text-align:right; white-space:nowrap;">₹ ${formatINR(it.pricePerUnit)}</td>
+            <td style="text-align:right;">₹ ${formatINR(it.gstAmt)}<br/>(${it.gstRate}%)</td>
+            <td style="text-align:right;">₹ ${formatINR(it.amount)}</td>
+          </tr>
+        `).join('');
+
+        const taxRowsHtml = calc.taxRows.map(tr => `
+          <tr>
+            <td>${esc(tr.type)}</td>
+            <td style="text-align:right; white-space:nowrap;">₹ ${formatINR(tr.taxable)}</td>
+            <td style="text-align:right;">${Number(tr.rate) % 1 === 0 ? tr.rate : tr.rate.toFixed(1)}%</td>
+            <td style="text-align:right; white-space:nowrap;">₹ ${formatINR(tr.taxAmt)}</td>
+          </tr>
+        `).join('');
+
+        const roundSign = calc.roundOff < 0 ? '-₹ ' : '₹ ';
+        const absRound = Math.abs(calc.roundOff);
+
+        const bankLines = [
+          p.bankName ? `BANK NAME : ${esc(p.bankName)}` : '',
+          p.ifsc ? `IFS CODE : ${esc(p.ifsc)}` : '',
+          p.accountNo ? `A/C No : ${esc(p.accountNo)}` : '',
+          p.accountType ? `A/C TYPE : ${esc(p.accountType)}` : ''
+        ].filter(Boolean).join('<br/>');
+
+        document.getElementById('invoicePrintSheet').innerHTML = `
+          <div style="text-align:center; font-size:17px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:10px; color:#0f172a;">Tax Invoice</div>
+
+          <div class="inv-frame">
+            <!-- Header Row: Logo + Business Info -->
+            <table class="inv-table" style="border:none;">
+              <tr>
+                <td style="border:none; border-bottom:1.5px solid #111827; width:24%; padding:10px 10px; vertical-align:middle;">
+                  ${logoHtml}
+                </td>
+                <td style="border:none; border-bottom:1.5px solid #111827; width:76%; padding:8px 10px; text-align:right; vertical-align:top;">
+                  <div style="font-size:20px; font-weight:800; letter-spacing:0.02em; color:#0f172a;">${esc(p.name || 'Your Business Name')}</div>
+                  <div style="font-size:11px; color:#1f2937; margin-top:2px; white-space:pre-line;">${esc(p.address)}</div>
+                  <div style="font-size:11px; color:#1f2937; margin-top:2px;">${p.phone ? 'Phone no.: ' + esc(p.phone) : ''}${p.phone && p.email ? ' ' : ''}${p.email ? 'Email: ' + esc(p.email) : ''}</div>
+                  <div style="font-size:11px; color:#1f2937; margin-top:2px;">${p.gstin ? 'GSTIN: ' + esc(p.gstin) + ', ' : ''}State: ${esc(p.state || '33-Tamil Nadu')}</div>
+                </td>
+              </tr>
+            </table>
+
+            <!-- Bill To / Invoice Details -->
+            <table class="inv-table" style="border:none;">
+              <tr>
+                <td class="inv-band" style="border-left:none; border-top:none; width:50%; padding:4px 8px;">Bill To</td>
+                <td class="inv-band" style="border-right:none; border-top:none; width:50%; padding:4px 8px; text-align:right;">Invoice Details</td>
+              </tr>
+              <tr>
+                <td style="border-left:none; border-bottom:1.5px solid #111827; padding:7px 8px; font-size:11px;">
+                  <div style="font-weight:700; font-size:12px; text-transform:uppercase;">${esc(draft.customerName || '—')}</div>
+                  <div style="margin-top:3px; white-space:pre-line;">${esc(draft.customerAddress)}</div>
+                  ${draft.customerGstin ? `<div style="margin-top:4px;">GSTIN : ${esc(draft.customerGstin)}</div>` : ''}
+                  <div style="margin-top:3px;">State: ${esc(draft.customerState || '33-Tamil Nadu')}</div>
+                </td>
+                <td style="border-right:none; border-bottom:1.5px solid #111827; padding:7px 8px; text-align:right; font-size:11px;">
+                  <div>Invoice No. : <strong>${esc(draft.invoiceNo)}</strong></div>
+                  <div style="margin-top:6px;">Date : ${formatDateDMY(draft.date, '-')}</div>
+                  <div style="margin-top:6px;">Place of supply: ${esc(draft.placeOfSupply || '33-Tamil Nadu')}</div>
+                </td>
+              </tr>
+            </table>
+
+            <!-- Film Distribution Line Items -->
+            <table class="inv-table" style="border:none;">
+              <thead>
+                <tr class="inv-band">
+                  <th style="border-left:none; width:3%; text-align:center;">#</th>
+                  <th style="width:17%; text-align:left;">Item name</th>
+                  <th style="width:7%; text-align:center;">HSN/<br/>SAC</th>
+                  <th style="width:7%; text-align:center;">WEEK</th>
+                  <th style="width:9%; text-align:center;">From</th>
+                  <th style="width:9%; text-align:center;">To</th>
+                  <th style="width:9%; text-align:right;">Nett</th>
+                  <th style="width:5%; text-align:right;">Terms<br/>(%)</th>
+                  <th style="width:5%; text-align:right;">Qty</th>
+                  <th style="width:9%; text-align:right;">Price/<br/>Unit</th>
+                  <th style="width:10%; text-align:right;">GST</th>
+                  <th style="border-right:none; width:10%; text-align:right;">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itemRowsHtml}
+                <tr class="inv-total-row">
+                  <td style="border-left:none;"></td>
+                  <td style="font-weight:700;">Total</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td style="text-align:right; font-weight:700;">${calc.totalQty}</td>
+                  <td></td>
+                  <td style="text-align:right; font-weight:700; white-space:nowrap;">₹ ${formatINR(calc.totalGst)}</td>
+                  <td style="border-right:none; text-align:right; font-weight:700; white-space:nowrap;">₹ ${formatINR(calc.subTotal)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Tax Summary & Amounts -->
+            <table class="inv-table" style="border:none;">
+              <tr>
+                <td style="border:none; width:50%; padding:0; vertical-align:top;">
+                  <table class="inv-table" style="border:none;">
+                    <thead>
+                      <tr class="inv-band">
+                        <th style="border-left:none; border-top:none; text-align:left; width:28%;">Tax type</th>
+                        <th style="border-top:none; text-align:right; width:28%;">Taxable<br/>amount</th>
+                        <th style="border-top:none; text-align:right; width:16%;">Rate</th>
+                        <th style="border-top:none; text-align:right; width:28%;">Tax amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${taxRowsHtml}
+                      <tr class="inv-band">
+                        <td colspan="4" style="border-left:none; text-align:center; padding:4px 6px;">Invoice Amount In Words</td>
+                      </tr>
+                      <tr>
+                        <td colspan="4" style="border-left:none; text-align:center; padding:8px 6px; font-size:11px; color:#111827;">
+                          ${esc(calc.amountInWords)}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+                <td style="border:none; width:50%; padding:0; vertical-align:top;">
+                  <table class="inv-table" style="border:none;">
+                    <thead>
+                      <tr class="inv-band">
+                        <th colspan="2" style="border-top:none; border-right:none; text-align:left; padding:4px 8px;">Amounts</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td style="border-left:1px solid #1f2937; padding:5px 8px;">Sub Total</td>
+                        <td style="border-right:none; text-align:right; padding:5px 8px; white-space:nowrap;">₹ ${formatINR(calc.subTotal)}</td>
+                      </tr>
+                      <tr>
+                        <td style="border-left:1px solid #1f2937; padding:5px 8px;">Round off</td>
+                        <td style="border-right:none; text-align:right; padding:5px 8px; white-space:nowrap;">${roundSign}${formatINR(absRound)}</td>
+                      </tr>
+                      <tr class="inv-total-row">
+                        <td style="border-left:1px solid #1f2937; padding:7px 8px; font-weight:800; font-size:13px;">Total</td>
+                        <td style="border-right:none; text-align:right; padding:7px 8px; font-weight:800; font-size:13px; white-space:nowrap;">₹ ${formatINR(calc.grandTotal)}</td>
+                      </tr>
+                      <tr>
+                        <td colspan="2" style="border-left:1px solid #1f2937; border-right:none; border-bottom:none; height:42px;"></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </table>
+
+            <!-- Terms & Conditions / Bank Details / Signatory -->
+            <table class="inv-table" style="border:none;">
+              <tr>
+                <td class="inv-band" style="border-left:none; width:50%; padding:4px 8px;">Terms and Conditions</td>
+                <td style="border-right:none; border-bottom:none; width:50%; text-align:center; padding:8px 8px 0 8px; font-size:11px; vertical-align:bottom;">
+                  For : <strong>${esc(p.name || 'Your Business Name')}</strong>
+                </td>
+              </tr>
+              <tr>
+                <td style="border-left:none; border-bottom:none; padding:8px 8px 10px 8px; font-size:11px; line-height:1.45; vertical-align:top;">
+                  <div style="white-space:pre-line;">${esc(p.terms)}</div>
+                  ${bankLines ? `<div style="margin-top:10px;"><strong>BANK DETAILS:</strong><br/>${bankLines}</div>` : ''}
+                </td>
+                <td style="border-right:none; border-top:none; border-bottom:none; text-align:center; padding:6px 8px 14px 8px; vertical-align:bottom;">
+                  ${signHtml}
+                  <div style="font-weight:700; font-size:11px;">Authorized Signatory</div>
+                </td>
+              </tr>
+            </table>
+          </div>
+        `;
+      }
+
+      // Bind Invoice Form inputs
+      const simpleBindings = [
+        ['invNo', 'invoiceNo'],
+        ['invDate', 'date'],
+        ['invStatus', 'status'],
+        ['custName', 'customerName'],
+        ['custAddress', 'customerAddress'],
+        ['custGstin', 'customerGstin'],
+        ['custPhone', 'customerPhone'],
+        ['custState', 'customerState'],
+        ['placeOfSupply', 'placeOfSupply']
+      ];
+      simpleBindings.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('input', e => {
+          draft[key] = e.target.value;
+          renderInvoicePreview();
+        });
+        document.getElementById(id).addEventListener('change', e => {
+          draft[key] = e.target.value;
+          renderInvoicePreview();
+        });
+      });
+
+      document.getElementById('selectSavedCustomer').addEventListener('change', e => {
+        const th = appData.theatres.find(t => t.id === e.target.value);
+        if (!th) return;
+        draft.customerName = th.name;
+        draft.customerAddress = th.address;
+        draft.customerGstin = th.gstin;
+        draft.customerState = th.state;
+        draft.placeOfSupply = th.state;
+        draft.customerPhone = th.phone || '';
+        fillInvoiceForm();
+        e.target.value = '';
+        showToast('Loaded theatre: ' + th.name);
+      });
+
+      document.getElementById('selectSavedFilm').addEventListener('change', e => {
+        const fl = appData.films.find(f => f.id === e.target.value);
+        if (!fl) return;
+        const row = createEmptyRow();
+        row.name = fl.name;
+        row.hsn = fl.hsn || '';
+        row.week = fl.week || '';
+        row.terms = fl.terms != null ? Number(fl.terms) : 0;
+        row.gstRate = fl.gstRate != null ? Number(fl.gstRate) : 18;
+        if (draft.items.length === 1 && !draft.items[0].name) {
+          draft.items[0] = row;
+        } else {
+          draft.items.push(row);
+        }
+        renderItemsEditor();
+        renderInvoicePreview();
+        e.target.value = '';
+        showToast('Added film: ' + fl.name);
+      });
+
+      document.getElementById('itemsEditorList').addEventListener('input', e => {
+        const el = e.target;
+        if (!el.classList.contains('item-input')) return;
+        const idx = Number(el.dataset.idx);
+        const field = el.dataset.field;
+        if (!draft.items[idx]) return;
+        draft.items[idx][field] = (['nett', 'terms', 'qty', 'gstRate'].includes(field))
+          ? (Number(el.value) || 0)
+          : el.value;
+        // Update line hint inline without losing focus
+        const card = el.closest('[data-row-id]');
+        if (card) {
+          const it = draft.items[idx];
+          const priceUnit = (Number(it.nett) || 0) * ((Number(it.terms) || 0) / 100);
+          const lineGst = priceUnit * (Number(it.qty) || 0) * ((Number(it.gstRate) || 0) / 100);
+          const spans = card.querySelectorAll('strong');
+          if (spans[0]) spans[0].textContent = '₹ ' + formatINR(priceUnit);
+          if (spans[1]) spans[1].textContent = '₹ ' + formatINR(lineGst);
+        }
+        renderInvoicePreview();
+      });
+
+      document.getElementById('itemsEditorList').addEventListener('change', e => {
+        const el = e.target;
+        if (!el.classList.contains('item-input')) return;
+        const idx = Number(el.dataset.idx);
+        const field = el.dataset.field;
+        if (field === 'gstRate' && draft.items[idx]) {
+          draft.items[idx][field] = Number(el.value) || 0;
+          renderItemsEditor();
+          renderInvoicePreview();
+        }
+      });
+
+      document.getElementById('itemsEditorList').addEventListener('click', e => {
+        const btn = e.target.closest('.btn-remove-row');
+        if (!btn) return;
+        const idx = Number(btn.dataset.idx);
+        draft.items.splice(idx, 1);
+        renderItemsEditor();
+        renderInvoicePreview();
+      });
+
+      document.getElementById('btnAddItemRow').addEventListener('click', () => {
+        draft.items.push(createEmptyRow());
+        renderItemsEditor();
+        renderInvoicePreview();
+      });
+
+      function startNewBill() {
+        editingInvoiceId = null;
+        const today = new Date();
+        const iso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+        draft = {
+          id: null,
+          invoiceNo: String(appData.nextInvoiceNo || (appData.invoices.length + 1)),
+          date: iso,
+          status: 'Unpaid',
+          customerName: '',
+          customerAddress: '',
+          customerGstin: '',
+          customerState: appData.profile.state || '33-Tamil Nadu',
+          customerPhone: '',
+          placeOfSupply: appData.profile.state || '33-Tamil Nadu',
+          items: [createEmptyRow()]
+        };
+        switchTab('invoice');
+        fillInvoiceForm();
+        setMobileView('edit');
+        showToast('Started new bill #' + draft.invoiceNo);
+      }
+
+      document.getElementById('btnNewBillTop').addEventListener('click', startNewBill);
+      document.getElementById('btnResetForm').addEventListener('click', startNewBill);
+      document.getElementById('btnCancelEdit').addEventListener('click', startNewBill);
+
+      // Save Invoice
+      document.getElementById('btnSaveInvoice').addEventListener('click', () => {
+        if (!String(draft.customerName || '').trim()) {
+          showToast('Please enter the Theatre / Customer Name first.');
+          document.getElementById('custName').focus();
+          return;
+        }
+        const record = JSON.parse(JSON.stringify(draft));
+        if (editingInvoiceId) {
+          record.id = editingInvoiceId;
+          const idx = appData.invoices.findIndex(x => x.id === editingInvoiceId);
+          if (idx >= 0) appData.invoices[idx] = record;
+          showToast('Updated Invoice No. ' + record.invoiceNo);
+        } else {
+          record.id = 'inv_' + Date.now();
+          appData.invoices.unshift(record);
+          const numericNo = parseInt(record.invoiceNo, 10);
+          if (!isNaN(numericNo) && numericNo >= (appData.nextInvoiceNo || 1)) {
+            appData.nextInvoiceNo = numericNo + 1;
+          }
+          editingInvoiceId = record.id;
+          showToast('Saved Invoice No. ' + record.invoiceNo);
+        }
+        saveData();
+        refreshCatalogDropdowns();
+        fillInvoiceForm();
+      });
+
+      // Print
+      function triggerPrint() {
+        switchTab('invoice');
+        setTimeout(() => window.print(), 100);
+      }
+      document.getElementById('btnPrintTop').addEventListener('click', triggerPrint);
+      document.getElementById('btnPrintInvoice').addEventListener('click', triggerPrint);
+      document.getElementById('btnPrintBar').addEventListener('click', triggerPrint);
+      document.getElementById('btnJumpPreview').addEventListener('click', () => { setMobileView('preview'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+      // Copy WhatsApp bill text
+      document.getElementById('btnShareWhatsApp').addEventListener('click', () => {
+        const calc = computeInvoice(draft);
+        const films = calc.items.map(it =>
+          `${it.name} (${it.week}, ${formatDateDMY(it.fromDate, '/')}–${formatDateDMY(it.toDate, '/')}) | Nett: ₹${formatINR(it.nett)} @ ${it.terms}% = ₹${formatINR(it.pricePerUnit)}`
+        ).join('\n');
+        const text =
+          `*${appData.profile.name || 'Tax Invoice'} — Tax Invoice*\n` +
+          `Invoice No.: ${draft.invoiceNo} | Date: ${formatDateDMY(draft.date, '-')}\n` +
+          `Bill To: ${draft.customerName}\n\n` +
+          `${films}\n\n` +
+          `Taxable Value: ₹${formatINR(calc.totalTaxable)}\n` +
+          `GST: ₹${formatINR(calc.totalGst)}\n` +
+          `*Total Payable: ₹${formatINR(calc.grandTotal)}*\n` +
+          `(${calc.amountInWords})`;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Bill summary copied for WhatsApp.')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Bill summary copied for WhatsApp.');
+        } catch (e) {
+          showToast('Copy failed.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Saved Bills Tab
+      function renderSavedBills() {
+        const q = (document.getElementById('savedSearch').value || '').toLowerCase().trim();
+        const stFilter = document.getElementById('savedStatusFilter').value;
+
+        const filtered = appData.invoices.filter(inv => {
+          if (stFilter !== 'All' && (inv.status || 'Unpaid') !== stFilter) return false;
+          if (!q) return true;
+          const filmText = (inv.items || []).map(i => i.name).join(' ').toLowerCase();
+          return (
+            String(inv.invoiceNo || '').toLowerCase().includes(q) ||
+            String(inv.customerName || '').toLowerCase().includes(q) ||
+            filmText.includes(q)
+          );
+        });
+
+        const tbody = document.getElementById('savedBillsBody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">No saved bills match your filter.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(inv => {
+          const calc = computeInvoice(inv);
+          const filmNames = (inv.items || []).map(i => i.name).filter(Boolean).join(', ') || '—';
+          const badgeClass =
+            inv.status === 'Paid' ? 'bg-emerald-100 text-emerald-800'
+              : inv.status === 'Partial' ? 'bg-amber-100 text-amber-800'
+                : 'bg-rose-100 text-rose-800';
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-semibold text-slate-900">${esc(inv.invoiceNo)}</td>
+              <td class="py-2.5 px-3 whitespace-nowrap">${formatDateDMY(inv.date, '-')}</td>
+              <td class="py-2.5 px-3 font-medium">${esc(inv.customerName)}</td>
+              <td class="py-2.5 px-3 max-w-[200px] truncate">${esc(filmNames)}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">₹ ${formatINR(calc.totalTaxable)}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">₹ ${formatINR(calc.totalGst)}</td>
+              <td class="py-2.5 px-3 text-right font-bold whitespace-nowrap">₹ ${formatINR(calc.grandTotal)}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeClass}">${esc(inv.status || 'Unpaid')}</span></td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1.5">
+                <button type="button" class="btn-edit-inv text-slate-700 hover:text-slate-900 font-semibold underline" data-id="${esc(inv.id)}">Open</button>
+                <button type="button" class="btn-print-inv text-amber-700 hover:text-amber-900 font-semibold underline" data-id="${esc(inv.id)}">Print</button>
+                <button type="button" class="btn-del-inv text-rose-600 hover:text-rose-800 font-semibold underline" data-id="${esc(inv.id)}">Delete</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('savedSearch').addEventListener('input', renderSavedBills);
+      document.getElementById('savedStatusFilter').addEventListener('change', renderSavedBills);
+
+      document.getElementById('savedBillsBody').addEventListener('click', e => {
+        const editBtn = e.target.closest('.btn-edit-inv');
+        const printBtn = e.target.closest('.btn-print-inv');
+        const delBtn = e.target.closest('.btn-del-inv');
+
+        if (editBtn) {
+          const inv = appData.invoices.find(x => x.id === editBtn.dataset.id);
+          if (!inv) return;
+          editingInvoiceId = inv.id;
+          draft = JSON.parse(JSON.stringify(inv));
+          switchTab('invoice');
+          fillInvoiceForm();
+        } else if (printBtn) {
+          const inv = appData.invoices.find(x => x.id === printBtn.dataset.id);
+          if (!inv) return;
+          editingInvoiceId = inv.id;
+          draft = JSON.parse(JSON.stringify(inv));
+          fillInvoiceForm();
+          triggerPrint();
+        } else if (delBtn) {
+          const inv = appData.invoices.find(x => x.id === delBtn.dataset.id);
+          if (!inv) return;
+          askConfirm('Delete Invoice', `Delete Invoice No. ${inv.invoiceNo} (${inv.customerName})?`, () => {
+            appData.invoices = appData.invoices.filter(x => x.id !== inv.id);
+            if (editingInvoiceId === inv.id) editingInvoiceId = null;
+            saveData();
+            refreshCatalogDropdowns();
+            renderSavedBills();
+            showToast('Deleted Invoice No. ' + inv.invoiceNo);
+          });
+        }
+      });
+
+      // Films Catalog
+      function renderFilmsTable() {
+        const tbody = document.getElementById('filmsBody');
+        if (appData.films.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No films saved yet.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = appData.films.map(f => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-semibold">${esc(f.name)}</td>
+            <td class="py-2 px-3">${esc(f.hsn)}</td>
+            <td class="py-2 px-3">${esc(f.week)}</td>
+            <td class="py-2 px-3 text-right">${esc(f.terms)}%</td>
+            <td class="py-2 px-3 text-right">${esc(f.gstRate)}%</td>
+            <td class="py-2 px-3 text-right whitespace-nowrap space-x-2">
+              <button type="button" class="btn-edit-film text-slate-700 font-semibold underline" data-id="${esc(f.id)}">Edit</button>
+              <button type="button" class="btn-del-film text-rose-600 font-semibold underline" data-id="${esc(f.id)}">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('btnSaveFilm').addEventListener('click', () => {
+        const name = document.getElementById('filmName').value.trim();
+        if (!name) { showToast('Enter a film name.'); return; }
+        const editId = document.getElementById('filmEditId').value;
+        const entry = {
+          id: editId || ('fl_' + Date.now()),
+          name,
+          hsn: document.getElementById('filmHsn').value.trim() || '9973',
+          week: document.getElementById('filmWeek').value.trim() || 'FIRST',
+          terms: Number(document.getElementById('filmTerms').value) || 0,
+          gstRate: Number(document.getElementById('filmGst').value) || 0
+        };
+        if (editId) {
+          const i = appData.films.findIndex(x => x.id === editId);
+          if (i >= 0) appData.films[i] = entry;
+          showToast('Updated film: ' + name);
+        } else {
+          appData.films.push(entry);
+          showToast('Added film: ' + name);
+        }
+        resetFilmForm();
+        saveData();
+        refreshCatalogDropdowns();
+        renderFilmsTable();
+      });
+
+      function resetFilmForm() {
+        document.getElementById('filmEditId').value = '';
+        document.getElementById('filmName').value = '';
+        document.getElementById('filmHsn').value = '9973';
+        document.getElementById('filmWeek').value = 'FIRST';
+        document.getElementById('filmTerms').value = '50';
+        document.getElementById('filmGst').value = '18';
+        document.getElementById('btnCancelFilm').classList.add('hidden');
+      }
+      document.getElementById('btnCancelFilm').addEventListener('click', resetFilmForm);
+
+      document.getElementById('filmsBody').addEventListener('click', e => {
+        const ed = e.target.closest('.btn-edit-film');
+        const dl = e.target.closest('.btn-del-film');
+        if (ed) {
+          const f = appData.films.find(x => x.id === ed.dataset.id);
+          if (!f) return;
+          document.getElementById('filmEditId').value = f.id;
+          document.getElementById('filmName').value = f.name;
+          document.getElementById('filmHsn').value = f.hsn;
+          document.getElementById('filmWeek').value = f.week;
+          document.getElementById('filmTerms').value = f.terms;
+          document.getElementById('filmGst').value = String(f.gstRate);
+          document.getElementById('btnCancelFilm').classList.remove('hidden');
+        } else if (dl) {
+          appData.films = appData.films.filter(x => x.id !== dl.dataset.id);
+          saveData();
+          refreshCatalogDropdowns();
+          renderFilmsTable();
+          showToast('Film removed.');
+        }
+      });
+
+      // Theatres / Customers Catalog
+      function renderTheatresTable() {
+        const tbody = document.getElementById('theatresBody');
+        if (appData.theatres.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">No theatres saved yet.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = appData.theatres.map(t => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-semibold">${esc(t.name)}</td>
+            <td class="py-2 px-3">${esc(t.gstin || '—')}</td>
+            <td class="py-2 px-3">${esc(t.state)}</td>
+            <td class="py-2 px-3">${esc(t.phone || '—')}</td>
+            <td class="py-2 px-3 text-right whitespace-nowrap space-x-2">
+              <button type="button" class="btn-edit-th text-slate-700 font-semibold underline" data-id="${esc(t.id)}">Edit</button>
+              <button type="button" class="btn-del-th text-rose-600 font-semibold underline" data-id="${esc(t.id)}">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('btnSaveTheatre').addEventListener('click', () => {
+        const name = document.getElementById('theatreName').value.trim();
+        if (!name) { showToast('Enter a theatre name.'); return; }
+        const editId = document.getElementById('theatreEditId').value;
+        const entry = {
+          id: editId || ('th_' + Date.now()),
+          name,
+          address: document.getElementById('theatreAddress').value.trim(),
+          gstin: document.getElementById('theatreGstin').value.trim().toUpperCase(),
+          phone: document.getElementById('theatrePhone').value.trim(),
+          state: document.getElementById('theatreState').value
+        };
+        if (editId) {
+          const i = appData.theatres.findIndex(x => x.id === editId);
+          if (i >= 0) appData.theatres[i] = entry;
+          showToast('Updated theatre: ' + name);
+        } else {
+          appData.theatres.push(entry);
+          showToast('Added theatre: ' + name);
+        }
+        resetTheatreForm();
+        saveData();
+        refreshCatalogDropdowns();
+        renderTheatresTable();
+      });
+
+      function resetTheatreForm() {
+        document.getElementById('theatreEditId').value = '';
+        document.getElementById('theatreName').value = '';
+        document.getElementById('theatreAddress').value = '';
+        document.getElementById('theatreGstin').value = '';
+        document.getElementById('theatrePhone').value = '';
+        populateStateSelect(document.getElementById('theatreState'), appData.profile.state || '33-Tamil Nadu');
+        document.getElementById('btnCancelTheatre').classList.add('hidden');
+      }
+      document.getElementById('btnCancelTheatre').addEventListener('click', resetTheatreForm);
+
+      document.getElementById('theatresBody').addEventListener('click', e => {
+        const ed = e.target.closest('.btn-edit-th');
+        const dl = e.target.closest('.btn-del-th');
+        if (ed) {
+          const t = appData.theatres.find(x => x.id === ed.dataset.id);
+          if (!t) return;
+          document.getElementById('theatreEditId').value = t.id;
+          document.getElementById('theatreName').value = t.name;
+          document.getElementById('theatreAddress').value = t.address;
+          document.getElementById('theatreGstin').value = t.gstin;
+          document.getElementById('theatrePhone').value = t.phone || '';
+          populateStateSelect(document.getElementById('theatreState'), t.state);
+          document.getElementById('btnCancelTheatre').classList.remove('hidden');
+        } else if (dl) {
+          appData.theatres = appData.theatres.filter(x => x.id !== dl.dataset.id);
+          saveData();
+          refreshCatalogDropdowns();
+          renderTheatresTable();
+          showToast('Theatre removed.');
+        }
+      });
+
+      // GST Report
+      function getFilteredReportInvoices() {
+        const month = document.getElementById('reportMonth').value;
+        if (!month) return appData.invoices;
+        return appData.invoices.filter(inv => String(inv.date || '').startsWith(month));
+      }
+
+      function renderReport() {
+        const list = getFilteredReportInvoices();
+        let taxable = 0, cgst = 0, sgst = 0, igst = 0, total = 0;
+
+        const rowsHtml = list.map(inv => {
+          const c = computeInvoice(inv);
+          taxable += c.totalTaxable;
+          cgst += c.cgstTotal;
+          sgst += c.sgstTotal;
+          igst += c.igstTotal;
+          total += c.grandTotal;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-semibold">${esc(inv.invoiceNo)}</td>
+              <td class="py-2 px-3 whitespace-nowrap">${formatDateDMY(inv.date, '-')}</td>
+              <td class="py-2 px-3">
+                <div class="font-medium">${esc(inv.customerName)}</div>
+                <div class="text-[10px] text-slate-500">${esc(inv.customerGstin || 'Unregistered')}</div>
+              </td>
+              <td class="py-2 px-3 text-right whitespace-nowrap">₹ ${formatINR(c.totalTaxable)}</td>
+              <td class="py-2 px-3 text-right whitespace-nowrap">₹ ${formatINR(c.cgstTotal)}</td>
+              <td class="py-2 px-3 text-right whitespace-nowrap">₹ ${formatINR(c.sgstTotal)}</td>
+              <td class="py-2 px-3 text-right whitespace-nowrap">₹ ${formatINR(c.igstTotal)}</td>
+              <td class="py-2 px-3 text-right font-bold whitespace-nowrap">₹ ${formatINR(c.grandTotal)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('reportKpis').innerHTML = [
+          ['Taxable Value', taxable, 'bg-slate-50 border-slate-200'],
+          ['CGST', cgst, 'bg-emerald-50 border-emerald-200'],
+          ['SGST', sgst, 'bg-emerald-50 border-emerald-200'],
+          ['IGST', igst, 'bg-indigo-50 border-indigo-200'],
+          ['Invoice Total', total, 'bg-amber-50 border-amber-200']
+        ].map(([label, val, cls]) => `
+          <div class="rounded-lg border p-3 ${cls}">
+            <div class="text-[10px] uppercase tracking-wide font-semibold text-slate-600">${label}</div>
+            <div class="text-base font-extrabold text-slate-900 mt-0.5">₹ ${formatINR(val)}</div>
+          </div>
+        `).join('');
+
+        document.getElementById('reportTableBody').innerHTML = rowsHtml || `<tr><td colspan="8" class="py-6 text-center text-slate-400">No invoices for the selected period.</td></tr>`;
+      }
+
+      document.getElementById('reportMonth').addEventListener('change', renderReport);
+      document.getElementById('btnClearReportMonth').addEventListener('click', () => {
+        document.getElementById('reportMonth').value = '';
+        renderReport();
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const list = getFilteredReportInvoices();
+        const header = ['Invoice No', 'Date', 'Theatre', 'GSTIN', 'Place of Supply', 'Taxable Value', 'CGST', 'SGST', 'IGST', 'Round Off', 'Total', 'Status'];
+        const lines = [header.join(',')];
+        list.forEach(inv => {
+          const c = computeInvoice(inv);
+          const vals = [
+            inv.invoiceNo,
+            formatDateDMY(inv.date, '-'),
+            inv.customerName,
+            inv.customerGstin || '',
+            inv.placeOfSupply || '',
+            c.totalTaxable.toFixed(2),
+            c.cgstTotal.toFixed(2),
+            c.sgstTotal.toFixed(2),
+            c.igstTotal.toFixed(2),
+            c.roundOff.toFixed(2),
+            c.grandTotal.toFixed(2),
+            inv.status || 'Unpaid'
+          ].map(v => '"' + String(v).replace(/"/g, '""') + '"');
+          lines.push(vals.join(','));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'gst_report.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('CSV exported.');
+      });
+
+      // Backup & Restore
+      document.getElementById('btnDownloadBackup').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'gst_backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup file downloaded.');
+      });
+
+      document.getElementById('inputRestoreFile').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || !parsed.profile || !Array.isArray(parsed.invoices)) {
+              showToast('Invalid backup file format.');
+              return;
+            }
+            appData = parsed;
+            saveData();
+            refreshCatalogDropdowns();
+            if (appData.invoices[0]) {
+              draft = JSON.parse(JSON.stringify(appData.invoices[0]));
+              editingInvoiceId = draft.id;
+            }
+            fillInvoiceForm();
+            showToast('Backup restored successfully.');
+          } catch (err) {
+            showToast('Could not read JSON backup.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnResetAllData').addEventListener('click', () => {
+        askConfirm('Reset App Data', 'This will clear all saved bills, films, theatres, and business profile details from this browser.', () => {
+          appData = createDefaultData();
+          saveData();
+          editingInvoiceId = null;
+          startNewBill();
+          refreshCatalogDropdowns();
+          fillInvoiceForm();
+          showToast('All data cleared.');
+        });
+      });
+
+      // Business Profile
+      function fillProfileForm() {
+        const p = appData.profile;
+        document.getElementById('profName').value = p.name || '';
+        document.getElementById('profAddress').value = p.address || '';
+        document.getElementById('profPhone').value = p.phone || '';
+        document.getElementById('profEmail').value = p.email || '';
+        document.getElementById('profGstin').value = p.gstin || '';
+        populateStateSelect(document.getElementById('profState'), p.state || '33-Tamil Nadu');
+        document.getElementById('profTerms').value = p.terms || '';
+        document.getElementById('profBankName').value = p.bankName || '';
+        document.getElementById('profIfsc').value = p.ifsc || '';
+        document.getElementById('profAccountNo').value = p.accountNo || '';
+        document.getElementById('profAccountType').value = p.accountType || '';
+        document.getElementById('btnRemoveLogo').classList.toggle('hidden', !p.logoDataUrl);
+        document.getElementById('btnRemoveSign').classList.toggle('hidden', !p.signDataUrl);
+      }
+
+      document.getElementById('profLogoInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          appData.profile.logoDataUrl = r.result;
+          saveData();
+          document.getElementById('btnRemoveLogo').classList.remove('hidden');
+          renderInvoicePreview();
+          showToast('Logo updated.');
+        };
+        r.readAsDataURL(file);
+      });
+
+      document.getElementById('btnRemoveLogo').addEventListener('click', () => {
+        appData.profile.logoDataUrl = '';
+        saveData();
+        document.getElementById('btnRemoveLogo').classList.add('hidden');
+        renderInvoicePreview();
+        showToast('Reverted to default logo.');
+      });
+
+      document.getElementById('profSignInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          appData.profile.signDataUrl = r.result;
+          saveData();
+          document.getElementById('btnRemoveSign').classList.remove('hidden');
+          renderInvoicePreview();
+          showToast('Signature image updated.');
+        };
+        r.readAsDataURL(file);
+      });
+
+      document.getElementById('btnRemoveSign').addEventListener('click', () => {
+        appData.profile.signDataUrl = '';
+        saveData();
+        document.getElementById('btnRemoveSign').classList.add('hidden');
+        renderInvoicePreview();
+        showToast('Signature image removed.');
+      });
+
+      document.getElementById('btnSaveProfile').addEventListener('click', () => {
+        const p = appData.profile;
+        p.name = document.getElementById('profName').value.trim();
+        p.address = document.getElementById('profAddress').value.trim();
+        p.phone = document.getElementById('profPhone').value.trim();
+        p.email = document.getElementById('profEmail').value.trim();
+        p.gstin = document.getElementById('profGstin').value.trim().toUpperCase();
+        p.state = document.getElementById('profState').value;
+        p.terms = document.getElementById('profTerms').value.trim();
+        p.bankName = document.getElementById('profBankName').value.trim();
+        p.ifsc = document.getElementById('profIfsc').value.trim().toUpperCase();
+        p.accountNo = document.getElementById('profAccountNo').value.trim();
+        p.accountType = document.getElementById('profAccountType').value.trim();
+        saveData();
+        renderInvoicePreview();
+        showToast('Business profile saved.');
+      });
+
+      // Orientation Toggle (A4 Portrait / Landscape)
+      let printOrientation = 'portrait';
+      function setOrientation(mode) {
+        printOrientation = mode === 'landscape' ? 'landscape' : 'portrait';
+        const sheet = document.getElementById('invoicePrintSheet');
+        const btnP = document.getElementById('btnOrientPortrait');
+        const btnL = document.getElementById('btnOrientLandscape');
+        const styleEl = document.getElementById('dynamicPageStyle');
+
+        sheet.classList.toggle('orient-portrait', printOrientation === 'portrait');
+        sheet.classList.toggle('orient-landscape', printOrientation === 'landscape');
+
+        if (printOrientation === 'portrait') {
+          btnP.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-900 text-white transition';
+          btnL.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
+          styleEl.textContent = '@page { size: A4 portrait; margin: 8mm; }';
+        } else {
+          btnL.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-md bg-slate-900 text-white transition';
+          btnP.className = 'px-2.5 py-1 text-[11px] font-semibold rounded-md text-slate-600 hover:text-slate-900 transition';
+          styleEl.textContent = '@page { size: A4 landscape; margin: 8mm; }';
+        }
+      }
+      document.getElementById('btnOrientPortrait').addEventListener('click', () => setOrientation('portrait'));
+      document.getElementById('btnOrientLandscape').addEventListener('click', () => setOrientation('landscape'));
+
+      // Dismiss splash screen cleanly after progress animation
+      const splashEl = document.getElementById('splashScreen');
+      if (splashEl) {
+        setTimeout(() => splashEl.classList.add('hidden-splash'), 1450);
+        splashEl.addEventListener('click', () => splashEl.classList.add('hidden-splash'));
+      }
+
+      // Initialize
+      populateStateSelect(document.getElementById('theatreState'), appData.profile.state || '33-Tamil Nadu');
+      refreshCatalogDropdowns();
+      fillInvoiceForm();
+      switchTab('invoice');
+    })();
+  </script>
+</body>
+</html>

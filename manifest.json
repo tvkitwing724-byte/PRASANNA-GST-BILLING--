@@ -1,0 +1,17 @@
+{
+  "name": "PRASANNA GST BILLING",
+  "short_name": "PRASANNA GST",
+  "description": "Film Distribution Tax Invoicing, GST Report & Local Backup App",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "app-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
